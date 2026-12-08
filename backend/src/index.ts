@@ -1,8 +1,9 @@
 import "dotenv/config";
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { pool } from "./db";
+import authRouter from "./routes/auth";
 
 const app = express();
 
@@ -15,10 +16,9 @@ app.use(cors({
 
 app.get("/api/health", async (_req, res) => {
     try {
-        const { rows } = await pool.query("SELECT count(*)::int AS n FROM users");
+        await pool.query("SELECT 1");
         res.json({
             ok: true,
-            userCount: rows[0].n,
             time: new Date().toISOString()
         })
     } catch (error) {
@@ -29,6 +29,13 @@ app.get("/api/health", async (_req, res) => {
         })
     }
 });
+
+app.use("/api/auth", authRouter);
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(err);
+    res.status(500).json({ error: "Lỗi hệ thống" });
+})
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API chạy tại http://localhost:${port}`));

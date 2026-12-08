@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-type Health = { ok: boolean; userCount: number; time: string };
+type Health = { ok: boolean; time: string };
 
 export default function App() {
   const { data, isLoading, error } = useQuery<Health>({
@@ -19,7 +19,7 @@ export default function App() {
       {error && <p className="text-red-600">Không gọi được API</p>}
       {data && (
         <p className="text-green-700">
-          Kết nối OK · {data.userCount} chủ trọ · {data.time}
+          Kết nối OK · {data.time}
         </p>
       )}
     </div>

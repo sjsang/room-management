@@ -18,10 +18,9 @@
 |---|---|
 | Thiết kế sản phẩm, backlog, wireframe | [ĐÃ CÓ] (trong hội thoại, tóm tắt ở mục 7-9) |
 | Cài thư viện backend (express, cors, cookie-parser, zod, pg, dotenv, typescript, tsx, các `@types/*`) | [ĐÃ CÓ] |
-| `db/schema.sql` (12 bảng, 4 unique index, 8 index) | [ĐÃ CÓ], đã review cú pháp. **Chưa chạy migrate, chưa có bảng nào trong Neon** |
-| `src/db.ts`, `src/migrate.ts`, `src/index.ts` (chỉ có `/api/health`), `src/lib/phone.ts` | [KẾ HOẠCH]: code mẫu đã đưa trong hội thoại nhưng **chưa tạo file** |
-| `.env`, `tsconfig.json`, scripts trong `package.json` (`dev`, `build`, `start`, `migrate`) | [CHƯA XÁC NHẬN] |
-| Frontend React + Vite | [KẾ HOẠCH] (bước 0.7) |
+| `db/schema.sql` (12 bảng, 4 unique index, 8 index) | [ĐÃ CÓ], đã review cú pháp và chạy migrate trên Neon |
+| Backend nền: `src/db.ts`, `src/migrate.ts`, `src/index.ts` (`/api/health`), `.env`, `tsconfig.json`, scripts `dev`/`build`/`start`/`migrate` | [ĐÃ CÓ] |
+| Frontend `frontend/`: React + Vite + TypeScript + Tailwind + TanStack Query, trang gọi thử `/api/health` | [ĐÃ CÓ] (Sprint 0 phần local hoàn tất) |
 | Đăng nhập, phân quyền, mọi API nghiệp vụ | [KẾ HOẠCH] (Sprint 1+) |
 | Deploy (Render + Vercel) | [KẾ HOẠCH] |
 
@@ -42,11 +41,11 @@
 | Backend | Node 22, Express 5, TypeScript 5, `pg` (SQL thuần, **không ORM**) |
 | Validate | Zod |
 | Database | PostgreSQL trên Neon (gói free) |
-| Frontend [KẾ HOẠCH] | React + Vite + TypeScript, React Router, TanStack Query, Tailwind CSS + shadcn/ui |
+| Frontend | React + Vite + TypeScript, TanStack Query, Tailwind CSS [ĐÃ CÓ]; React Router (đã cài, chưa dùng), shadcn/ui [KẾ HOẠCH] |
 | Sinh ảnh hóa đơn [KẾ HOẠCH] | `html-to-image` + thư viện `qrcode` |
 | Auth [KẾ HOẠCH] | JWT trong cookie httpOnly, mật khẩu băm bằng bcrypt hoặc argon2 |
 | Test [KẾ HOẠCH] | Vitest (ưu tiên hàm tính tiền và test cách ly dữ liệu) |
-| Deploy [KẾ HOẠCH] | Backend: Render. Frontend: Vercel (rewrite `/api/*` sang backend để cùng origin, cookie chạy được) |
+| Deploy [KẾ HOẠCH] | Backend: Render (Root Directory = `backend`). Frontend: Vercel (Root Directory = `frontend`; rewrite `/api/*` sang backend để cùng origin, cookie chạy được) |
 
 Đã loại bỏ: Next.js (không quen), Prisma (lỗi phiên bản bản 7/8-rc).
 Lưu ý phiên bản: ghim `typescript@5`, `@types/node@22`, `express@5`.
@@ -55,20 +54,20 @@ Lưu ý phiên bản: ghim `typescript@5`, `@types/node@22`, `express@5`.
 
 ```
 D:\nha-tro\
-  backend\                 # đã cài thư viện (package.json, node_modules)
-    db\schema.sql          # [ĐÃ CÓ] toàn bộ schema + index
+  backend\                 [ĐÃ CÓ]
+    db\schema.sql          # toàn bộ schema + index
     src\
-      db.ts                # [KẾ HOẠCH] Pool pg (SSL cho Neon)
-      migrate.ts           # [KẾ HOẠCH] chạy schema.sql một lần
-      index.ts             # [KẾ HOẠCH] Express: /api/health
-      lib\phone.ts         # [KẾ HOẠCH] normalizePhone, phoneSchema (Zod)
+      db.ts                # Pool pg (SSL cho Neon)
+      migrate.ts           # chạy schema.sql một lần
+      index.ts             # Express: /api/health
+      lib\phone.ts         # [KẾ HOẠCH, Sprint 1.1] normalizePhone, phoneSchema (Zod)
       lib\billing\         # [KẾ HOẠCH] calcUsage, tạo hóa đơn (hàm thuần, có test)
       lib\vietqr.ts        # [KẾ HOẠCH] sinh chuỗi VietQR
       routes\              # [KẾ HOẠCH] auth, rooms, tenants, leases, services, readings, invoices, payments, dashboard
       middleware\          # [KẾ HOẠCH] auth, kiểm tra quyền sở hữu, rate limit
     .env                   # DATABASE_URL, PORT=4000, WEB_ORIGIN (KHÔNG commit)
     tsconfig.json
-  web\                     [KẾ HOẠCH] React + Vite
+  frontend\                # [ĐÃ CÓ] React + Vite + Tailwind (thư mục tên `frontend`, không phải `web`)
   _backup\                 # bản sao lưu cũ, không thuộc dự án
 ```
 
@@ -266,8 +265,8 @@ Màn hình: Login, Dashboard, Danh sách phòng, Chi tiết phòng, Nhập chỉ
 
 **Điểm yếu kỹ thuật cần kiểm tra**
 
-6. Code mẫu `src/db.ts` (chưa tạo file) dùng `ssl: { rejectUnauthorized: false }`: chạy được nhưng không xác thực chứng chỉ; nên đổi sang xác thực đầy đủ trước khi chạy thật.
-7. Code mẫu `migrate.ts` (chưa tạo file) chạy cả file một lượt và **chạy lại sẽ lỗi** "already exists". Chưa có hệ thống migration theo phiên bản (dự kiến thêm `db/002_*.sql` khi sửa schema).
+6. `src/db.ts` (bản mới nhất) dựa vào `sslmode=require` trong `DATABASE_URL` của Neon, không còn `rejectUnauthorized: false`. Cần xác nhận chuỗi kết nối thật sự có `sslmode=require`.
+7. `migrate.ts` chạy cả file một lượt và **chạy lại sẽ lỗi** "already exists". Chưa có hệ thống migration theo phiên bản (dự kiến thêm `db/002_*.sql` khi sửa schema).
 8. `invoices` có cả `status='VOID'` lẫn `deleted_at`, hai cách trùng ý; nên chọn một (đề xuất chỉ dùng `VOID`).
 9. DB **không** ép `subtotal = SUM(invoice_items.amount)` và không ép dấu của `amount` theo `kind` (DISCOUNT âm); phụ thuộc code và unit test.
 10. `uq_service_other` phân biệt hoa thường (`"Gửi xe"` khác `"gửi xe"`).
