@@ -1,27 +1,24 @@
-import { useQuery } from "@tanstack/react-query";
-
-type Health = { ok: boolean; time: string };
+import { Navigate, Route, Routes } from "react-router-dom";
+import RequireAuth from "./auth/RequireAuth";
+import AppLayout from "./components/AppLayout";
+import Login from "./pages/Login";
+import Placeholder from "./pages/Placeholder";
 
 export default function App() {
-  const { data, isLoading, error } = useQuery<Health>({
-    queryKey: ["health"],
-    queryFn: async () => {
-      const res = await fetch("/api/health");
-      if (!res.ok) throw new Error("API lỗi");
-      return res.json();
-    },
-  });
-
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Quản lý nhà trọ</h1>
-      {isLoading && <p>Đang kiểm tra kết nối...</p>}
-      {error && <p className="text-red-600">Không gọi được API</p>}
-      {data && (
-        <p className="text-green-700">
-          Kết nối OK · {data.time}
-        </p>
-      )}
-    </div>
-  );
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Placeholder title="Tổng quan" />} />
+          <Route path="rooms" element={<Placeholder title="Phòng" />} />
+          <Route path="readings" element={<Placeholder title="Chỉ số điện nước" />} />
+          <Route path="invoices" element={<Placeholder title="Hóa đơn" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Route>
+
+    </Routes>
+  )
 }
