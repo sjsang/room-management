@@ -1,9 +1,16 @@
 export class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    fields: string[];
+    constructor(status: number, message: string, fields: string[] = []) {
         super(message);
         this.status = status;
+        this.fields = fields;
     }
+}
+
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(fn: () => void) {
+    onUnauthorized = fn;
 }
 
 export async function api<T>(
@@ -18,7 +25,14 @@ export async function api<T>(
         credentials: "same-origin",
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok)
-        throw new ApiError(res.status, data?.error ?? "Có lỗi xảy ra");
+    if (!res.ok) {
+        if (res.status === 401 && !path.startsWith("/auth/")) onUnauthorized?.();
+        throw new ApiError(
+            res.status,
+            data?.error ?? "Có lỗi xảy ra",
+            data?.fields ?? []
+        );
+    }
+
     return data as T;
 }
