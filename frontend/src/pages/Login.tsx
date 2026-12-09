@@ -17,12 +17,15 @@ export default function Login() {
     }
 
     return (
-        <div>
-            <form onSubmit={onSubmit}>
-                <h1>Quản lý nhà trọ</h1>
+        <div className="min-h-dvh flex items-center justify-center bg-gray-50">
+            <form
+                onSubmit={onSubmit}
+                className="space-y-4"
+            >
+                <h1 className="text-center text-2xl font-bold">Quản lý nhà trọ</h1>
 
-                <label>
-                    <span>Số điện thoại</span>
+                <label className="block">
+                    <span className="text-sm text-gray-600">Số điện thoại</span>
                     <input
                         type="tel"
                         inputMode="tel"
@@ -30,26 +33,29 @@ export default function Login() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="0912 345 678"
+                        className="w-full mt-1 border border-gray-300 rounded-lg p-3"
                         required
                     />
                 </label>
 
-                <label>
-                    <span>Mật khẩu</span>
+                <label className="block">
+                    <span className="text-sm text-gray-600">Mật khẩu</span>
                     <input
                         type="password"
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        className="w-full mt-1 border border-gray-300 rounded-lg p-3"
                         required
                     />
                 </label>
 
-                {login.error && <p>{login.error.message}</p>}
+                {login.error && <p className="text-sm text-red-600">{login.error.message}</p>}
 
                 <button
                     type="submit"
                     disabled={login.isPending}
+                    className="w-full rounded-lg bg-blue-600 p-3 text-white disabled:opacity-60"
                 >
                     {login.isPending ? "Đang đăng nhập..." : "Đăng nhập"}
                 </button>
