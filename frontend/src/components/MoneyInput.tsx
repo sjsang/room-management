@@ -23,7 +23,7 @@ export default function MoneyInput({
                 const digits = e.target.value.replace(/\D/g, "");
                 onChange(digits === "" ? null : Math.min(Number(digits), max));
             }}
-            className="w-full rounded-lg border border-gray-300 p-3"
+            className="w-full rounded-lg border border-ink-300 p-3"
         />
     );
 }

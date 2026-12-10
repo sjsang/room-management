@@ -1,1 +1,61 @@
 @import "tailwindcss";
+
+@theme {
+    /* Xóa toàn bộ màu mặc định của Tailwind: chỉ còn các màu khai báo dưới đây */
+    --color-*: initial;
+
+    --color-white: #ffffff;
+    --color-black: #000000;
+
+    /* Thương hiệu: xanh ngọc đậm. Nút chính dùng brand-600 (chữ trắng trên nền này đạt tương phản khoảng 4,9:1) */
+    --color-brand-50: #effaf8;
+    --color-brand-100: #d3f3ee;
+    --color-brand-200: #a8e6dd;
+    --color-brand-300: #74d2c7;
+    --color-brand-400: #43b8ad;
+    --color-brand-500: #279c93;
+    --color-brand-600: #1d7d78;
+    --color-brand-700: #1c6561;
+    --color-brand-800: #1b514f;
+    --color-brand-900: #1a4443;
+
+    /* Trung tính: nền, viền, chữ (ngả nhẹ về xanh để hợp với brand) */
+    --color-ink-50: #f6f8f8;
+    --color-ink-100: #eceff0;
+    --color-ink-200: #dce1e2;
+    --color-ink-300: #c3cbcd;
+    --color-ink-400: #98a5a8;
+    --color-ink-500: #5f6f74;
+    --color-ink-600: #4a5a5f;
+    --color-ink-700: #38474b;
+    --color-ink-800: #25343a;
+    --color-ink-900: #162226;
+
+    /* Trạng thái thanh toán */
+    --color-success-50: #eef8f1;
+    --color-success-100: #d5eedd;
+    --color-success-600: #2f8a4b;
+    --color-success-700: #25703c;
+
+    --color-warning-50: #fff6e3;
+    --color-warning-100: #fde8b4;
+    --color-warning-600: #b77a06;
+    --color-warning-700: #8f5f05;
+
+    --color-danger-50: #fdeeeb;
+    --color-danger-100: #f9d4cc;
+    --color-danger-600: #c23b28;
+    --color-danger-700: #9c2f20;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-ink-50);
+        color: var(--color-ink-900);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+}

@@ -51,16 +51,17 @@ export default function Settings() {
     if (isLoading) return <p>Đang tải...</p>;
     if (error) return <p>Không tải được thông tin nhà trọ</p>;
 
-    const input = "mt-1 w-full rounded-lg border border-gray-300 p-3 text-base";
+    const input = "mt-1 w-full rounded-lg border border-ink-300 p-3 text-base";
 
     return (
         <form
             onSubmit={onSubmit}
+            className="space-y-4"
         >
-            <h1>Cài đặt nhà trọ</h1>
+            <h1 className="text-xl font-bold">Cài đặt nhà trọ</h1>
 
             <label className="block">
-                <span>Tên nhà trọ</span>
+                <span className="text-sm text-ink-600">Tên nhà trọ</span>
                 <input
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
@@ -71,7 +72,7 @@ export default function Settings() {
             </label>
 
             <label className="block">
-                <span>Địa chỉ</span>
+                <span className="text-sm text-ink-600">Địa chỉ</span>
                 <input
                     value={form.address}
                     onChange={(e) => set("address", e.target.value)}
@@ -80,54 +81,61 @@ export default function Settings() {
                 />
             </label>
 
-            <fieldset>
-                <legend>Tài khoản nhận tiền</legend>
+            <fieldset className="rounded-xl bg-white p-4 shadow-sm">
+                <legend className="px-1 text-sm font-semibold">Tài khoản nhận tiền</legend>
 
-                <label className="block">
-                    <span>Ngân hàng</span>
-                    <select
-                        value={form.bankBin}
-                        onChange={(e) => set("bankBin", e.target.value)}
-                        className={input}
-                    >
-                        <option value="">- Chưa chọn -</option>
-                        {BANKS.map((b) => (
-                            <option key={b.bin} value={b.bin}>{b.name}</option>
-                        ))}
-                    </select>
-                </label>
+                <div className="space-y-4">
+                    <label className="block">
+                        <span className="text-sm text-ink-600">Ngân hàng</span>
+                        <select
+                            value={form.bankBin}
+                            onChange={(e) => set("bankBin", e.target.value)}
+                            className={input}
+                        >
+                            <option value="">- Chưa chọn -</option>
+                            {BANKS.map((b) => (
+                                <option key={b.bin} value={b.bin}>{b.name}</option>
+                            ))}
+                        </select>
+                    </label>
 
-                <label className="block">
-                    <span>Số tài khoản</span>
-                    <input
-                        inputMode="numeric"
-                        value={form.bankAccount}
-                        onChange={(e) => set("bankAccount", e.target.value.replace(/\D/g, ""))}
-                        maxLength={19}
-                        className={input}
-                    />
-                </label>
+                    <label className="block">
+                        <span className="text-sm text-ink-600">Số tài khoản</span>
+                        <input
+                            inputMode="numeric"
+                            value={form.bankAccount}
+                            onChange={(e) => set("bankAccount", e.target.value.replace(/\D/g, ""))}
+                            maxLength={19}
+                            className={input}
+                        />
+                    </label>
 
-                <label className="block">
-                    <span>Tên chủ tài khoản</span>
-                    <input
-                        value={form.bankAccountName}
-                        onChange={(e) => set("bankAccountName", e.target.value)}
-                        maxLength={100}
-                        placeholder="NGUYEN VAN A"
-                        className={input}
-                    />
-                </label>
+                    <label className="block">
+                        <span className="text-sm text-ink-600">Tên chủ tài khoản</span>
+                        <input
+                            value={form.bankAccountName}
+                            onChange={(e) => set("bankAccountName", e.target.value)}
+                            maxLength={100}
+                            placeholder="NGUYEN VAN A"
+                            className={input}
+                        />
+                    </label>
+                </div>
             </fieldset>
 
-            {(localError || save.error) && (<p>{localError || save.error?.message}</p>)}
+            {(localError || save.error) && (
+                <p className="text-sm text-danger-600">{localError || save.error?.message}</p>
+            )}
             {save.isSuccess && (
-                <p><Check className="h-4 w-4" /> Đã lưu</p>
+                <p className="flex items-center gap-1 text-sm text-success-700">
+                    <Check className="h-4 w-4" /> Đã lưu
+                </p>
             )}
 
             <button
                 type="submit"
                 disabled={save.isPending}
+                className="w-full rounded-lg bg-brand-600 text-white p-3 font-semibold disabled:opacity-50"
             >
                 {save.isError ? "Đang lưu..." : "Lưu"}
             </button>
