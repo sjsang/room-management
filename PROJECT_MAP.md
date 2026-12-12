@@ -21,7 +21,10 @@
 | `db/schema.sql` (12 bảng, 4 unique index, 8 index) | [ĐÃ CÓ], đã review cú pháp và chạy migrate trên Neon |
 | Backend nền: `src/db.ts`, `src/migrate.ts`, `src/index.ts` (`/api/health`), `.env`, `tsconfig.json`, scripts `dev`/`build`/`start`/`migrate` | [ĐÃ CÓ] |
 | Frontend `frontend/`: React + Vite + TypeScript + Tailwind + TanStack Query, trang gọi thử `/api/health` | [ĐÃ CÓ] (Sprint 0 phần local hoàn tất) |
-| Đăng nhập, phân quyền, mọi API nghiệp vụ | [KẾ HOẠCH] (Sprint 1+) |
+| Auth (đăng nhập SĐT, JWT cookie, rate limit), script `create-owner`, API nhà trọ, API phòng, test cách ly dữ liệu (9 test pass) | [ĐÃ CÓ] |
+| Frontend: đăng nhập, khung ứng dụng mobile, cài đặt nhà trọ, quản lý phòng; icon `lucide-react`; bộ màu riêng (`brand`, `ink`, `success`, `warning`, `danger`) khai báo trong `index.css` | [ĐÃ CÓ] (chưa xác nhận đủ 11 bước test của Sprint 1.3b) |
+| API người thuê và hợp đồng (Sprint 1.4a) | [ĐANG LÀM] |
+| Các API nghiệp vụ còn lại (dịch vụ và giá, chỉ số, hóa đơn, thanh toán, dashboard) | [KẾ HOẠCH] (Sprint 2+) |
 | Deploy (Render + Vercel) | [KẾ HOẠCH] |
 
 ## 3. Thuật ngữ (dùng thống nhất để khỏi nhầm)
@@ -123,7 +126,7 @@ Nhãn hiển thị tiếng Việt nằm ở code giao diện, không nằm trong
 | `chk_other_note` | CHECK | OTHER phải có ghi chú |
 | `chk_reading_order` | CHECK | Số mới < số cũ chỉ hợp lệ khi có `replaced_final` hoặc `usage_override` |
 | `chk_special_note` | CHECK | Trường hợp đặc biệt (thay đồng hồ, nhập tay) bắt buộc có ghi chú |
-| `chk_invoice_total` | CHECK | `total = subtotal + previous_debt` |
+| `chk_invoice_total` | CHECK | Hiện là `total = subtotal + previous_debt`; **phải đổi thành `total = subtotal` bằng migration ở Sprint 3** theo quyết định ở mục 7.4 |
 | `chk_period_*` | CHECK | Kỳ đúng dạng `YYYY-MM` |
 
 Index hiệu năng: `properties(owner_id)`, `tenants(property_id)`, `leases(room_id, start_date DESC)`, `leases(tenant_id)`, `services(property_id)`, `invoices(period, lease_id)` (một phần), `invoice_items(invoice_id)`, `payments(invoice_id) INCLUDE (amount)` (một phần, bỏ khoản đã hủy).
@@ -187,11 +190,13 @@ Các tình huống: nhập nhầm (sửa lại), thay đồng hồ giữa kỳ, 
 | `PER_PERSON` | `leases.people_count` | số lượng × đơn giá |
 | `PER_ITEM` | `lease_services.quantity` | số lượng × đơn giá |
 
-Tiền phòng: dòng `RENT` lấy `leases.rent_price`. `subtotal` = tổng `amount` các dòng (giảm trừ là số âm). `total = subtotal + previous_debt`.
+Tiền phòng: dòng `RENT` lấy `leases.rent_price`. `subtotal` = tổng `amount` các dòng (giảm trừ là số âm). `total = subtotal`. `previous_debt` (nợ các kỳ trước còn lại tại thời điểm tạo hóa đơn) chỉ là số hiển thị để nhắc, không nằm trong `total`.
 
 ### 7.4 Thanh toán và công nợ
 
-- Đã thu = `SUM(payments.amount) WHERE deleted_at IS NULL`. Còn nợ = `total − đã thu`.
+- Mỗi khoản thu ghi vào **đúng hóa đơn khách đang trả**. Đã thu = `SUM(payments.amount) WHERE deleted_at IS NULL`. Còn nợ của hóa đơn = `total − đã thu`.
+- Nợ các kỳ trước hiển thị trên hóa đơn mới chỉ để nhắc (`previous_debt`, chụp lại lúc tạo), **không cộng vào `total`**. Nhờ vậy doanh thu và công nợ từng tháng không bị đếm trùng. Muốn xóa nợ cũ thì ghi khoản thu vào chính hóa đơn cũ đó.
+- Tổng nợ hiện tại của một khách = tổng "còn nợ" của các hóa đơn còn hiệu lực (loại `VOID`).
 - Khoản thu ghi nhầm thì xóa mềm (`deleted_at`), không xóa cứng.
 
 ## 8. Luồng chính "Chốt tháng"
@@ -257,9 +262,9 @@ Màn hình: Login, Dashboard, Danh sách phòng, Chi tiết phòng, Nhập chỉ
 
 **Cần chốt thiết kế**
 
-1. **Nợ cộng dồn và thanh toán:** `previous_debt` nằm trong `total` của hóa đơn mới, nhưng thống kê doanh thu tính theo hóa đơn gốc. Chưa quyết khoản thu của khách ghi vào hóa đơn nào (cũ hay mới) khi khách trả cả nợ cũ. Nếu ghi sai chỗ, dashboard có thể đếm trùng hoặc để sót nợ. [CHƯA CHỐT]
-2. **`lease_services`:** chưa rõ dịch vụ chỉ áp dụng khi có dòng trong `lease_services` (opt-in), hay mọi dịch vụ `is_active` mặc định áp dụng cho mọi hợp đồng. Đề xuất opt-in cho mọi loại, kể cả điện và nước. [CHƯA CHỐT]
-3. **Chỉ số đầu kỳ khi khách mới vào:** chưa có chỗ lưu riêng; đề xuất tạo dòng `meter_readings` đầu tiên của phòng với `old_value` là số đầu kỳ.
+1. **[ĐÃ CHỐT] Nợ cộng dồn và thanh toán:** mỗi khoản thu ghi vào đúng hóa đơn đang trả; `previous_debt` chỉ để nhắc, không nằm trong `total` (xem mục 7.4). Việc còn lại: migration đổi `chk_invoice_total` ở Sprint 3.
+2. **[ĐÃ CHỐT] `lease_services` là opt-in:** dịch vụ chỉ tính cho hợp đồng khi có dòng trong `lease_services` (kể cả điện và nước); giao diện tích sẵn các dịch vụ đang bật khi tạo hợp đồng, chủ trọ bỏ tích cái không dùng.
+3. **Chỉ số đầu kỳ khi khách mới vào:** không lưu lúc tạo hợp đồng. Ở lần nhập chỉ số đầu tiên của phòng (chưa có dòng nào trong `meter_readings`), giao diện cho nhập cả "số cũ" lẫn "số mới" (Sprint 2).
 4. **Khách vào/ra giữa tháng:** MVP chưa tính theo ngày lẻ; chỉ số gắn với phòng chứ không gắn với hợp đồng nên chưa tách tiền điện giữa hai khách trong cùng kỳ.
 5. **Tên cột giá phòng:** giữ `base_price` hay đổi `list_price`. Cột `users.role` (OWNER/ADMIN) chưa thêm, sẽ thêm bằng migration khi làm admin.
 

@@ -23,3 +23,19 @@ export function pgCode(e: unknown): string {
         ? String((e as { code: unknown }).code)
         : "";
 }
+
+export class HttpError extends Error {
+    status: number;
+    constructor(status: number, message: string) {
+        super(message);
+        this.status = status;
+    }
+}
+
+export const dateStr = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày không hợp lệ")
+    .refine((s) => {
+        const d = new Date(`${s}T00:00:00Z`);
+        return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+    }, "Ngày không hợp lệ");
